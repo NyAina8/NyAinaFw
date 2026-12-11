@@ -1,0 +1,99 @@
+package mg.sante.controller;
+
+import mg.nyainafw.annotation.Authentification;
+import mg.nyainafw.annotation.MyController;
+import mg.nyainafw.annotation.Role;
+import mg.nyainafw.annotation.UrlMapping;
+import mg.nyainafw.mapping.UrlHTTPMethod;
+import mg.nyainafw.model.ModelView;
+import mg.sante.dto.PatientForm;
+import mg.sante.model.Utilisateur;
+import mg.sante.service.PatientService;
+
+@MyController
+public class PatientController {
+    private final PatientService patients = new PatientService();
+
+    @UrlMapping("/patients")
+    @Authentification
+    @Role("medecin")
+    public ModelView list() {
+        ModelView view = new ModelView("/WEB-INF/views/patients");
+        view.addObject("patients", patients.getAllPatients());
+        return view;
+    }
+
+    @UrlMapping("/patients/detail")
+    @Authentification
+    @Role("medecin")
+    public ModelView detail(Long id) {
+        Utilisateur patient = id == null ? null : patients.findById(id);
+        if (patient == null) return ModelView.redirect("/patients");
+        ModelView view = new ModelView("/WEB-INF/views/patient-detail");
+        view.addObject("patient", patient);
+        return view;
+    }
+
+    @UrlMapping("/patients/new")
+    @Authentification
+    @Role("medecin")
+    public ModelView newForm() {
+        return form(null, null);
+    }
+
+    @UrlMapping(value = "/patients/create", httpMethod = UrlHTTPMethod.POST)
+    @Authentification
+    @Role("medecin")
+    public ModelView create(PatientForm patientForm) {
+        try {
+            patients.create(patientForm);
+            return ModelView.redirect("/patients");
+        } catch (IllegalArgumentException e) {
+            return form(patientForm, e.getMessage());
+        }
+    }
+
+    @UrlMapping("/patients/edit")
+    @Authentification
+    @Role("medecin")
+    public ModelView edit(Long id) {
+        Utilisateur patient = id == null ? null : patients.findById(id);
+        if (patient == null) return ModelView.redirect("/patients");
+        PatientForm form = new PatientForm();
+        form.setNom(patient.getNom());
+        form.setEmail(patient.getEmail());
+        ModelView view = form(form, null);
+        view.addObject("id", id);
+        return view;
+    }
+
+    @UrlMapping(value = "/patients/update", httpMethod = UrlHTTPMethod.POST)
+    @Authentification
+    @Role("medecin")
+    public ModelView update(Long id, PatientForm patientForm) {
+        if (id == null) return ModelView.redirect("/patients");
+        try {
+            if (!patients.update(id, patientForm)) return ModelView.redirect("/patients");
+            return ModelView.redirect("/patients/detail?id=" + id);
+        } catch (IllegalArgumentException e) {
+            ModelView view = form(patientForm, e.getMessage());
+            view.addObject("id", id);
+            return view;
+        }
+    }
+
+    @UrlMapping(value = "/patients/delete", httpMethod = UrlHTTPMethod.POST)
+    @Authentification
+    @Role("medecin")
+    public ModelView delete(Long id) {
+        if (id != null) patients.delete(id);
+        return ModelView.redirect("/patients");
+    }
+
+    private ModelView form(PatientForm patient, String error) {
+        ModelView view = new ModelView("/WEB-INF/views/patient-form");
+        view.addObject("form", patient == null ? new PatientForm() : patient);
+        view.addObject("error", error);
+        return view;
+    }
+}

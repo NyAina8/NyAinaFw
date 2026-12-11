@@ -1,0 +1,11 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ page import="mg.sante.model.Utilisateur,mg.sante.util.Html" %>
+<% Utilisateur patient = (Utilisateur) request.getAttribute("patient"); %>
+<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient | Santé</title><link rel="stylesheet" href="<%= request.getContextPath() %>/assets/sante.css"></head>
+<body><header class="topbar"><a class="brand" href="<%= request.getContextPath() %>/home">Santé</a><nav><a href="<%= request.getContextPath() %>/patients">Patients</a></nav></header>
+<main class="container narrow"><p class="eyebrow">Fiche patient</p><h1><%= Html.escape(patient.getNom()) %></h1>
+<section class="section"><dl class="details"><div><dt>Nom</dt><dd><%= Html.escape(patient.getNom()) %></dd></div>
+<div><dt>E-mail</dt><dd><%= Html.escape(patient.getEmail()) %></dd></div></dl></section>
+<div class="form-actions"><a class="button-link" href="<%= request.getContextPath() %>/patients/edit?id=<%= patient.getId() %>">Modifier</a>
+<a href="<%= request.getContextPath() %>/patients">Retour à la liste</a></div></main></body></html>

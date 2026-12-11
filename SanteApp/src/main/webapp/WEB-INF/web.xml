@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">
+    <context-param><param-name>CONTROLLER_PACKAGE</param-name><param-value>mg.sante.controller</param-value></context-param>
+    <context-param><param-name>auth.user-session-key</param-name><param-value>email</param-value></context-param>
+    <context-param><param-name>auth.role-session-key</param-name><param-value>role</param-value></context-param>
+    <listener><listener-class>mg.sante.db.DatabaseListener</listener-class></listener>
+    <listener><listener-class>mg.nyainafw.servlet.listener.FrontServletContextListener</listener-class></listener>
+    <listener><listener-class>mg.nyainafw.servlet.listener.SessionLifecycleListener</listener-class></listener>
+    <servlet><servlet-name>FrontController</servlet-name><servlet-class>mg.nyainafw.servlet.FrontController</servlet-class></servlet>
+    <servlet-mapping><servlet-name>FrontController</servlet-name><url-pattern>/</url-pattern></servlet-mapping>
+    <session-config><cookie-config><http-only>true</http-only><secure>false</secure></cookie-config></session-config>
+</web-app>

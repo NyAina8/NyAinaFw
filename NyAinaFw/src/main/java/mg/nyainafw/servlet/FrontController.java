@@ -48,6 +48,10 @@ public class FrontController extends HttpServlet {
 
     private void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        if (getRequestedUrl(request).startsWith("/assets/")) {
+            request.getServletContext().getNamedDispatcher("default").forward(request, response);
+            return;
+        }
         response.setContentType("text/html");
         try {
             UrlKey url = new UrlKey(getRequestedUrl(request), UrlHTTPMethod.buildUrlHTTPMethod(request.getMethod()));
@@ -61,7 +65,15 @@ public class FrontController extends HttpServlet {
             Object result = executeRequest(request, url);
             if (result instanceof ModelView) {
                 ModelView modelView = (ModelView) result;
-                forwardToView(request, response, modelView);
+                if (modelView.getRedirectTo() != null) {
+                    String path = modelView.getRedirectTo();
+                    if (!path.startsWith("/") || path.startsWith("//")) {
+                        throw new IllegalArgumentException("Redirection locale attendue");
+                    }
+                    response.sendRedirect(request.getContextPath() + path);
+                } else {
+                    forwardToView(request, response, modelView);
+                }
             } else if (result instanceof ApiResponse) {
                 ApiResponse apiResponse = (ApiResponse) result;
                 writeApiResponse(response, apiResponse);

@@ -5,6 +5,7 @@ import java.util.Map;
 
 public class ModelView {
     private String viewName;
+    private String redirectTo;
     private Map<String, Object> data;
 
     public ModelView() {
@@ -23,6 +24,16 @@ public class ModelView {
 
     public String getViewName() {
         return viewName;
+    }
+
+    public static ModelView redirect(String path) {
+        ModelView result = new ModelView();
+        result.redirectTo = path;
+        return result;
+    }
+
+    public String getRedirectTo() {
+        return redirectTo;
     }
 
     public void setViewName(String viewName) {
