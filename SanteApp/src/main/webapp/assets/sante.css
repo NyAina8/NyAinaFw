@@ -28,6 +28,7 @@ th, td { padding: 14px 12px; border-bottom: 1px solid #dce4e4; vertical-align: m
 th { color: #687c84; font-size: 13px; }
 .actions, .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .empty { color: #687c84; padding: 20px 12px; }
+.patient-qr { display: block; width: 180px; height: 180px; object-fit: contain; background: #fff; }
 label { display: block; font-weight: 600; margin: 18px 0 7px; }
 input { width: 100%; border: 1px solid #bdcdcf; background: #fff; border-radius: 4px; padding: 11px; }
 input:focus { outline: 2px solid #116b64; outline-offset: 1px; }

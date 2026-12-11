@@ -3,10 +3,16 @@
     <context-param><param-name>CONTROLLER_PACKAGE</param-name><param-value>mg.sante.controller</param-value></context-param>
     <context-param><param-name>auth.user-session-key</param-name><param-value>email</param-value></context-param>
     <context-param><param-name>auth.role-session-key</param-name><param-value>role</param-value></context-param>
+    <context-param><param-name>sante.demo-data</param-name><param-value>true</param-value></context-param>
     <listener><listener-class>mg.sante.db.DatabaseListener</listener-class></listener>
     <listener><listener-class>mg.nyainafw.servlet.listener.FrontServletContextListener</listener-class></listener>
     <listener><listener-class>mg.nyainafw.servlet.listener.SessionLifecycleListener</listener-class></listener>
     <servlet><servlet-name>FrontController</servlet-name><servlet-class>mg.nyainafw.servlet.FrontController</servlet-class></servlet>
+    <servlet><servlet-name>PatientQrServlet</servlet-name><servlet-class>mg.sante.servlet.PatientQrServlet</servlet-class></servlet>
+    <servlet-mapping><servlet-name>PatientQrServlet</servlet-name><url-pattern>/patients/qrcode</url-pattern></servlet-mapping>
+    <filter><filter-name>ApiTokenFilter</filter-name><filter-class>mg.sante.security.ApiTokenFilter</filter-class></filter>
+    <filter-mapping><filter-name>ApiTokenFilter</filter-name><url-pattern>/api/patients</url-pattern></filter-mapping>
+    <filter-mapping><filter-name>ApiTokenFilter</filter-name><url-pattern>/api/patients/*</url-pattern></filter-mapping>
     <servlet-mapping><servlet-name>FrontController</servlet-name><url-pattern>/</url-pattern></servlet-mapping>
     <session-config><cookie-config><http-only>true</http-only><secure>false</secure></cookie-config></session-config>
 </web-app>

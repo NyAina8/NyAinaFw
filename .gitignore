@@ -1,2 +1,3 @@
 *.class
 /SanteApp/target/
+/QrGenerator/target/

@@ -6,6 +6,7 @@ import mg.nyainafw.annotation.Role;
 import mg.nyainafw.annotation.UrlMapping;
 import mg.nyainafw.mapping.UrlHTTPMethod;
 import mg.nyainafw.model.ModelView;
+import mg.nyainafw.model.ApiResponse;
 import mg.sante.dto.PatientForm;
 import mg.sante.model.Utilisateur;
 import mg.sante.service.PatientService;
@@ -32,6 +33,16 @@ public class PatientController {
         ModelView view = new ModelView("/WEB-INF/views/patient-detail");
         view.addObject("patient", patient);
         return view;
+    }
+
+    @UrlMapping("/api/patients")
+    public ApiResponse getAll() {
+        return ApiResponse.ok(patients.getAllPatients());
+    }
+
+    @UrlMapping("/api/patients/detail")
+    public ApiResponse findById(Long id) {
+        return ApiResponse.ok(id == null ? null : patients.findById(id));
     }
 
     @UrlMapping("/patients/new")

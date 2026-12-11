@@ -7,5 +7,6 @@
 <main class="container narrow"><p class="eyebrow">Fiche patient</p><h1><%= Html.escape(patient.getNom()) %></h1>
 <section class="section"><dl class="details"><div><dt>Nom</dt><dd><%= Html.escape(patient.getNom()) %></dd></div>
 <div><dt>E-mail</dt><dd><%= Html.escape(patient.getEmail()) %></dd></div></dl></section>
+<section class="section"><h2>Code QR</h2><img class="patient-qr" src="<%= request.getContextPath() %>/patients/qrcode?id=<%= patient.getId() %>" alt="Code QR du patient <%= patient.getId() %>" width="180" height="180"></section>
 <div class="form-actions"><a class="button-link" href="<%= request.getContextPath() %>/patients/edit?id=<%= patient.getId() %>">Modifier</a>
 <a href="<%= request.getContextPath() %>/patients">Retour à la liste</a></div></main></body></html>

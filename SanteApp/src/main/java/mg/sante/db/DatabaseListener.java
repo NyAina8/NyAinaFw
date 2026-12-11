@@ -6,6 +6,6 @@ import jakarta.servlet.ServletContextListener;
 public class DatabaseListener implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent event) {
-        Database.initialize();
+        Database.initialize(Boolean.parseBoolean(event.getServletContext().getInitParameter("sante.demo-data")));
     }
 }
