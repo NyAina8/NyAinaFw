@@ -2,14 +2,17 @@ mg/nyainafw/App.class
 mg/nyainafw/err/UrlNotSupportedException.class
 mg/nyainafw/servlet/listener/FrontServletContextListener.class
 mg/nyainafw/mapping/UrlHTTPMethod.class
+mg/nyainafw/annotation/Role.class
 mg/nyainafw/err/UrlAlreadyDefinedException.class
 mg/nyainafw/mapping/UrlProcessor.class
 test/model/Produit.class
 mg/nyainafw/servlet/FrontController.class
+mg/nyainafw/annotation/Authentification.class
 mg/nyainafw/annotation/UrlMapping.class
 mg/nyainafw/annotation/MyController.class
 test/controller/TestController.class
 mg/nyainafw/util/ClasspathScanner.class
+mg/nyainafw/servlet/AuthenticationChecker.class
 mg/nyainafw/util/JsonSerializer.class
 mg/nyainafw/mapping/UrlControllerMap.class
 mg/nyainafw/model/ApiResponse.class
