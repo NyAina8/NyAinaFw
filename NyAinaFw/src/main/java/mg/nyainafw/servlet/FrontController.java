@@ -101,7 +101,7 @@ public class FrontController extends HttpServlet {
         response.setCharacterEncoding("UTF-8");
         response.getWriter().print(JsonSerializer.toJson(apiResponse.getData()));
     }
-
+    
     private String buildJspPath(String viewName) {
         if (viewName == null || viewName.isBlank()) {
             return "/index.jsp";
