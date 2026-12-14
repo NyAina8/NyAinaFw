@@ -38,3 +38,15 @@ Sans `--once`, le programme relance l'appel toutes les 60 secondes. `--interval 
 Le VirtualHost d'exemple est dans `SanteApp/apache/sante-cdn.conf` et ecoute sur le port 77. Installer ce fichier dans `sites-available`, copier `SanteApp/php/index.php` dans `/var/www/sante-cdn/index.php`, activer les modules Apache `rewrite`, `headers` et PHP, puis activer le site. Le repertoire `/var/www/sante-cdn` doit etre lisible par Apache et accessible en ecriture au programme QR. Le QR du programme autonome contient une URL comme `http://localhost:77/patients/1` ; PHP redirige vers `/sante/patients/detail?id=1`, qui exige une session medecin. Changer `localhost` pour un nom ou une IP joignable depuis le telephone, et utiliser HTTPS lors d'un vrai deploiement.
 
 La fiche patient affiche aussi un QR directement, sans attendre le programme autonome. L'image est servie par `/sante/patients/qrcode?id={id}` uniquement aux medecins connectes. Par defaut, ce QR contient `http://localhost:77/patients/{id}`. Pour le scanner depuis un telephone, definir `SANTE_PHP_BASE_URL` sur une adresse joignable par ce telephone (par exemple `http://192.168.1.10:77`) avant de demarrer Tomcat ; `localhost` sur un telephone designe le telephone lui-meme. Le telephone devra aussi etre connecte comme medecin pour voir la fiche Java apres redirection.
+
+
+Table	Contenu
+role	medecin, patient
+utilisateur	Nom, e-mail, mot de passe haché et rôle de chaque personne
+patient	Une référence vers l’utilisateur correspondant au patient
+
+
+Rôle	Login	Mot de passe
+Médecin	medecin@demo.local	DemoMedecin2026!
+Patient	patient@demo.local	DemoPatient2026!
+Patient	alice@demo.local	DemoPatient2026!
