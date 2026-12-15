@@ -10,10 +10,13 @@ import mg.nyainafw.model.ApiResponse;
 import mg.sante.dto.PatientForm;
 import mg.sante.model.Utilisateur;
 import mg.sante.service.PatientService;
+import mg.sante.service.PatientQrPublisher;
+import mg.sante.util.QrFiles;
 
 @MyController
 public class PatientController {
     private final PatientService patients = new PatientService();
+    private final PatientQrPublisher publisher = new PatientQrPublisher();
 
     @UrlMapping("/patients")
     @Authentification
@@ -27,11 +30,13 @@ public class PatientController {
     @UrlMapping("/patients/detail")
     @Authentification
     @Role("medecin")
-    public ModelView detail(Long id) {
+    public ModelView detail(Long id, String queueError) {
         Utilisateur patient = id == null ? null : patients.findById(id);
         if (patient == null) return ModelView.redirect("/patients");
         ModelView view = new ModelView("/WEB-INF/views/patient-detail");
         view.addObject("patient", patient);
+        view.addObject("qrReady", QrFiles.isReady(patient.getId()));
+        view.addObject("queueError", queueError);
         return view;
     }
 
@@ -57,10 +62,23 @@ public class PatientController {
     @Role("medecin")
     public ModelView create(PatientForm patientForm) {
         try {
-            patients.create(patientForm);
-            return ModelView.redirect("/patients");
+            long id = patients.create(patientForm);
+            return requestQr(id);
         } catch (IllegalArgumentException e) {
             return form(patientForm, e.getMessage());
+        }
+    }
+
+    @UrlMapping(value = "/patients/qr/request", httpMethod = UrlHTTPMethod.POST)
+    @Authentification
+    @Role("medecin")
+    public ModelView requestQr(Long id) {
+        if (id == null || patients.findById(id) == null) return ModelView.redirect("/patients");
+        try {
+            publisher.publish(id);
+            return ModelView.redirect("/patients/detail?id=" + id);
+        } catch (IllegalStateException e) {
+            return ModelView.redirect("/patients/detail?id=" + id + "&queueError=1");
         }
     }
 

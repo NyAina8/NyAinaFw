@@ -55,14 +55,19 @@ public final class QrGenerator {
     }
 
     public void generate(Settings settings, List<Long> ids) throws IOException {
+        generate(settings.output(), settings.phpBaseUrl(), ids);
+    }
+
+    public void generate(Path output, String phpBaseUrl, List<Long> ids) throws IOException {
         for (long id : ids) {
-            Path directory = settings.output().resolve("patient").resolve(Long.toString(id)).resolve("qrcode");
+            if (id <= 0) throw new IOException("ID patient invalide");
+            Path directory = output.resolve("patient").resolve(Long.toString(id)).resolve("qrcode");
             Path image = directory.resolve(id + "-qrcode.jpeg");
             if (Files.isRegularFile(image) && Files.size(image) > 0) continue;
             Files.createDirectories(directory);
             Path temporary = Files.createTempFile(directory, "qr-", ".jpeg");
             try {
-                writeQr(settings.phpBaseUrl().replaceAll("/+$", "") + "/patients/" + id, temporary);
+                writeQr(phpBaseUrl.replaceAll("/+$", "") + "/patients/" + id, temporary);
                 Files.move(temporary, image, StandardCopyOption.REPLACE_EXISTING);
             } finally {
                 Files.deleteIfExists(temporary);
