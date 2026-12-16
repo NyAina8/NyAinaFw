@@ -13,6 +13,7 @@
     <filter><filter-name>ApiTokenFilter</filter-name><filter-class>mg.sante.security.ApiTokenFilter</filter-class></filter>
     <filter-mapping><filter-name>ApiTokenFilter</filter-name><url-pattern>/api/patients</url-pattern></filter-mapping>
     <filter-mapping><filter-name>ApiTokenFilter</filter-name><url-pattern>/api/patients/*</url-pattern></filter-mapping>
+    <filter-mapping><filter-name>ApiTokenFilter</filter-name><url-pattern>/api/consultations/*</url-pattern></filter-mapping>
     <servlet-mapping><servlet-name>FrontController</servlet-name><url-pattern>/</url-pattern></servlet-mapping>
     <session-config><cookie-config><http-only>true</http-only><secure>false</secure></cookie-config></session-config>
 </web-app>

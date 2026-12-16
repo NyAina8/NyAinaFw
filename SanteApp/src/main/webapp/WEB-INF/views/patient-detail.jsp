@@ -17,5 +17,8 @@
 <% if (request.getAttribute("queueError") != null) { %><p class="alert" role="alert">Patient enregistre, mais RabbitMQ est indisponible. Relancez la demande quand il sera actif.</p><% } %>
 <form method="post" action="<%= request.getContextPath() %>/patients/qr/request"><input type="hidden" name="id" value="<%= patient.getId() %>"><button type="submit">Demander le QR</button></form>
 <% } %></section>
+<section class="section"><div class="page-heading"><h2>Consultations</h2><a class="button-link" href="<%= request.getContextPath() %>/consultations/new?patientId=<%= patient.getId() %>">Nouvelle consultation</a></div>
+<div id="consultations" data-patient-id="<%= patient.getId() %>" data-base="<%= request.getContextPath() %>"><p>Chargement des consultations…</p></div></section>
+<script src="<%= request.getContextPath() %>/assets/consultations.js" defer></script>
 <div class="form-actions"><a class="button-link" href="<%= request.getContextPath() %>/patients/edit?id=<%= patient.getId() %>">Modifier</a>
 <a href="<%= request.getContextPath() %>/patients">Retour à la liste</a></div></main></body></html>

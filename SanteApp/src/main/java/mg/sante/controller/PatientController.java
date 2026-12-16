@@ -10,14 +10,18 @@ import mg.nyainafw.model.ApiResponse;
 import mg.sante.dto.PatientForm;
 import mg.sante.model.Utilisateur;
 import mg.sante.service.PatientService;
+import mg.sante.repository.ConsultationRepository;
 import mg.sante.service.MessageHandler;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import mg.sante.util.QrFiles;
 import mg.sante.util.QrUrls;
 
 @MyController
 public class PatientController {
     private final PatientService patients = new PatientService();
+    private final ConsultationRepository consultations = new ConsultationRepository();
 
     @UrlMapping("/patients")
     @Authentification
@@ -49,7 +53,26 @@ public class PatientController {
 
     @UrlMapping("/api/patients/detail")
     public ApiResponse findById(Long id) {
-        return ApiResponse.ok(id == null ? null : patients.findById(id));
+        return ApiResponse.ok(patientPayload(id));
+    }
+
+    @UrlMapping("/patients/fiche-data")
+    @Authentification
+    @Role("medecin")
+    public ApiResponse ficheData(Long id) { return ApiResponse.ok(patientPayload(id)); }
+
+    private Map<String, Object> patientPayload(Long id) {
+        Utilisateur patient = id == null ? null : patients.findById(id);
+        if (patient == null) return null;
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", patient.getId());
+        data.put("nom", patient.getNom());
+        data.put("email", patient.getEmail());
+        data.put("role", patient.getRole());
+        data.put("consultations", consultations.forPatient(patient.getId()).stream().map(c -> Map.of(
+                "id", c.id(), "dateHeure", c.dateHeure().toString(),
+                "medecin", c.medecinNom(), "etablissement", c.etablissementNom())).toList());
+        return data;
     }
 
     @UrlMapping("/patients/new")

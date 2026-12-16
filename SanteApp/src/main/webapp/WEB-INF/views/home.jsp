@@ -9,5 +9,5 @@
 <main class="container"><p class="eyebrow">Mon espace</p><h1>Bonjour, <%= Html.escape(user.getNom()) %></h1>
 <section class="section"><h2>Mes informations</h2><dl class="details"><div><dt>Nom</dt><dd><%= Html.escape(user.getNom()) %></dd></div>
 <div><dt>E-mail</dt><dd><%= Html.escape(user.getEmail()) %></dd></div></dl></section>
-<% if ("medecin".equals(user.getRole())) { %><p><a class="button-link" href="<%= request.getContextPath() %>/patients">Gérer les patients</a></p><% } %>
+<% if ("medecin".equals(user.getRole())) { %><p class="form-actions"><a class="button-link" href="<%= request.getContextPath() %>/patients">Gérer les patients</a><a class="button-link" href="<%= request.getContextPath() %>/consultations/new">Nouvelle consultation</a><a class="button-link" href="<%= request.getContextPath() %>/medicaments">Médicaments</a></p><% } %>
 </main></body></html>

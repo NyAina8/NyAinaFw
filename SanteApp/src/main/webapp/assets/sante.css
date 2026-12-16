@@ -3,6 +3,8 @@
 body { margin: 0; min-width: 280px; }
 a { color: #116b64; }
 button, input, select { font: inherit; }
+select { width: 100%; border: 1px solid #bdcdcf; background: #fff; border-radius: 4px; padding: 11px; }
+.ordonnance-ligne { border: 1px solid #dce4e4; padding: 14px; margin: 14px 0; background: #fff; }
 button, .button-link { display: inline-block; border: 1px solid #116b64; border-radius: 4px; background: #116b64; color: #fff; padding: 10px 15px; text-decoration: none; cursor: pointer; }
 button:hover, .button-link:hover { background: #0d514c; color: #fff; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px max(24px, calc((100% - 1080px)/2)); border-bottom: 1px solid #dce4e4; background: #fff; }

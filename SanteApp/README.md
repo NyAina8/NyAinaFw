@@ -60,6 +60,14 @@ Le consumer lit un ID, cree `${SANTE_QR_DIR}/patient/{id}/qrcode/{id}-qrcode.jpe
 
 Si Tomcat execute encore l'ancien WAR, la file s'appelle `sante.patient.qr`. Pour traiter ses messages avant le redeploiement, lancer le consumer avec `RABBITMQ_QUEUE=sante.patient.qr` et le meme `SANTE_QR_DIR` que Tomcat. Le nouveau WAR utilise `patients`.
 
+## Sprint 4 : consultations et ordonnances
+
+Le medecin ouvre `/sante/medicaments` pour ajouter les medicaments utilises dans les ordonnances. Il peut ensuite ouvrir la fiche d'un patient et cliquer sur « Nouvelle consultation ». Le formulaire permet de choisir le patient et l'etablissement, de saisir les cinq parametres et d'ajouter plusieurs lignes d'ordonnance. Le medecin est identifie par sa session ; la date et l'heure sont enregistrees par la base. L'enregistrement est transactionnel : une ligne invalide annule toute la consultation.
+
+La fiche patient charge sa liste de consultations depuis l'endpoint JSON protege `/sante/patients/fiche-data?id=2`. Chaque element ouvre `/sante/consultations/detail?id=1`, qui montre les parametres et l'ordonnance. L'API avec jeton `/sante/api/patients/detail?id=2` contient aussi la liste. L'endpoint `/sante/api/consultations/detail?id=1` renvoie le detail JSON. Ces endpoints API utilisent `Authorization: Bearer <SANTE_API_TOKEN>`.
+
+Ce projet utilise ses pages JSP existantes pour le frontend. Il n'a pas de projet Vite ni de variable `VITE_USE_MOCK` ; le JavaScript de la fiche appelle directement l'endpoint Java avec la session du medecin. La base ajoute les tables `medecin`, `parametre`, `etablissement`, `medicament`, `consultation_mere`, `consultation_fille`, `ordonnance_mere` et `ordonnance_fille` au demarrage. Le catalogue de parametres et un etablissement de demonstration sont crees si absents.
+
 
 Table	Contenu
 role	medecin, patient
