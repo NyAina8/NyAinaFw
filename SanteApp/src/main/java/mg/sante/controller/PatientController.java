@@ -10,14 +10,14 @@ import mg.nyainafw.model.ApiResponse;
 import mg.sante.dto.PatientForm;
 import mg.sante.model.Utilisateur;
 import mg.sante.service.PatientService;
-import mg.sante.service.PatientQrPublisher;
+import mg.sante.service.MessageHandler;
+import jakarta.servlet.http.HttpServletRequest;
 import mg.sante.util.QrFiles;
 import mg.sante.util.QrUrls;
 
 @MyController
 public class PatientController {
     private final PatientService patients = new PatientService();
-    private final PatientQrPublisher publisher = new PatientQrPublisher();
 
     @UrlMapping("/patients")
     @Authentification
@@ -62,10 +62,10 @@ public class PatientController {
     @UrlMapping(value = "/patients/create", httpMethod = UrlHTTPMethod.POST)
     @Authentification
     @Role("medecin")
-    public ModelView create(PatientForm patientForm) {
+    public ModelView create(PatientForm patientForm, HttpServletRequest request) {
         try {
             long id = patients.create(patientForm);
-            return requestQr(id);
+            return requestQr(id, request);
         } catch (IllegalArgumentException e) {
             return form(patientForm, e.getMessage());
         }
@@ -74,12 +74,13 @@ public class PatientController {
     @UrlMapping(value = "/patients/qr/request", httpMethod = UrlHTTPMethod.POST)
     @Authentification
     @Role("medecin")
-    public ModelView requestQr(Long id) {
+    public ModelView requestQr(Long id, HttpServletRequest request) {
         if (id == null || patients.findById(id) == null) return ModelView.redirect("/patients");
         try {
-            publisher.publish(id);
+            MessageHandler handler = (MessageHandler) request.getServletContext().getAttribute(MessageHandler.class.getName());
+            handler.sendPatient(id);
             return ModelView.redirect("/patients/detail?id=" + id);
-        } catch (IllegalStateException e) {
+        } catch (RuntimeException e) {
             return ModelView.redirect("/patients/detail?id=" + id + "&queueError=1");
         }
     }

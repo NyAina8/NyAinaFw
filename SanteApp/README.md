@@ -19,21 +19,21 @@ Les chemins de detail et modification utilisent `?id=...`, car le framework ne g
 
 Cette application est une demonstration pedagogique. Avant un usage reel avec des donnees de sante, il faut notamment ajouter HTTPS, une protection CSRF, une journalisation d'audit, une politique de secrets et des controles de securite et de confidentialite adaptes.
 
-## Sprint 2 : API et QR (mode batch historique)
+## Sprint 2 : API et QR
 
-Ce mode batch reste disponible mais n'est pas utilise dans le test RabbitMQ ci-dessous. Le programme autonome appelle `GET /sante/api/patients` et recoit une liste JSON. `GET /sante/api/patients/detail?id=1` renvoie un patient JSON. Ces deux routes exigent `Authorization: Bearer <SANTE_API_TOKEN>`. Le jeton doit etre defini dans l'environnement de Tomcat et du programme QR ; ne pas le mettre dans le depot. Sans jeton configure, l'API renvoie `503`.
+Le programme de rattrapage appelle `GET /sante/api/patients` et recoit une liste JSON. `GET /sante/api/patients/detail?id=1` renvoie un patient JSON. Ces deux routes exigent `Authorization: Bearer <SANTE_API_TOKEN>`. Le jeton doit etre defini dans l'environnement de Tomcat et du programme de rattrapage ; ne pas le mettre dans le depot. Sans jeton configure, l'API renvoie `503`.
 
-Construire le programme : `cd QrGenerator && mvn clean package` (JDK 25). Exemple pour un seul passage :
+Construire `QrCommon` avec `cd QrCommon && mvn install`, puis `QrSync` avec `cd QrSync && mvn package` (JDK 25). Exemple pour un seul passage :
 
 ```sh
 export SANTE_API_TOKEN='un-jeton-long-et-aleatoire'
-java -cp QrGenerator/target/qr-generator-1.0-SNAPSHOT.jar mg.sante.qr.QrGenerator \
+java -jar QrSync/target/qr-sync-1.0-SNAPSHOT.jar \
   --api-url http://localhost:8080/sante/api/patients \
   --output /var/www/sante-cdn \
   --php-base http://localhost:77 --once
 ```
 
-Sans `--once`, le programme relance l'appel toutes les 60 secondes. `--interval 120` change cette duree. Il ne regenere pas un JPEG deja present et non vide. Une modification de patient ne change pas le QR : il contient seulement son URL et son ID.
+Sans `--once`, le programme relance l'appel toutes les 60 secondes. `--interval 120` change cette duree. Il cree les QR manquants et supprime les dossiers numeriques des patients absents de l'API. Une liste vide ou une erreur API ne provoque aucune suppression. Il ne regenere pas un JPEG deja present et non vide. Une modification de patient ne change pas le QR : il contient seulement son URL et son ID.
 
 Le VirtualHost d'exemple est dans `SanteApp/apache/sante-cdn.conf` et ecoute sur le port 77. Installer ce fichier dans `sites-available`, copier `SanteApp/php/index.php` dans `/var/www/sante-cdn/index.php`, activer les modules Apache `rewrite`, `headers` et PHP, puis activer le site. Le repertoire `/var/www/sante-cdn` doit etre lisible par Apache et accessible en ecriture au programme QR. Configurer `SANTE_QR_DIR=/var/www/sante-cdn` et `SANTE_CDN_BASE_URL=http://localhost:77` dans l'environnement de Tomcat et `SANTE_QR_DIR=/var/www/sante-cdn` dans celui du consumer. La fiche charge alors l'image depuis le CDN. Le QR contient une URL comme `http://localhost:77/patients/1` ; PHP appelle l'API Java `findById` pour verifier que le patient existe, puis redirige vers la fiche Java protegee. PHP doit recevoir `SANTE_API_TOKEN` dans son environnement, avec la meme valeur que Tomcat ; `SANTE_APP_BASE_URL` peut modifier l'adresse Java par defaut `http://localhost:8080/sante`. Ne pas mettre ce jeton dans le depot. Changer `localhost` pour un nom ou une IP joignable depuis le telephone, et utiliser HTTPS lors d'un vrai deploiement.
 
@@ -41,24 +41,24 @@ La fiche patient affiche le QR uniquement apres generation du fichier par le con
 
 ## RabbitMQ : generation asynchrone
 
-Le formulaire de creation enregistre d'abord le patient, puis publie son ID dans la file durable `sante.patient.qr`. La fiche affiche « en attente » jusqu'a ce que le consumer enregistre le JPEG. Si RabbitMQ etait indisponible pendant la creation, le patient reste en base et le bouton « Demander le QR » permet de republier son ID. Les patients de demonstration preexistants peuvent aussi utiliser ce bouton.
+Le formulaire de creation enregistre d'abord le patient, puis publie son ID dans la file durable `patients`. La fiche affiche « en attente » jusqu'a ce que le consumer enregistre le JPEG. Si RabbitMQ etait indisponible pendant la creation, le patient reste en base et le bouton « Demander le QR » permet de republier son ID. Les patients de demonstration preexistants peuvent aussi utiliser ce bouton.
 
 Pour un test local :
 
 ```sh
-export RABBITMQ_PASSWORD='mot-de-passe-local'
 docker compose -f compose.rabbitmq.yml up -d
-export RABBITMQ_URI="amqp://sante:${RABBITMQ_PASSWORD}@localhost:5672"
 export SANTE_QR_DIR=/tmp/nyainafw-sante-qr
 ```
 
-Demarrer Tomcat avec `RABBITMQ_URI` et `SANTE_QR_DIR` dans son environnement, puis deployer `SanteApp/target/sante.war`. La gestion RabbitMQ est visible sur `http://localhost:15672` (utilisateur `sante`, mot de passe choisi ci-dessus). Creer un patient dans l'interface et verifier que `sante.patient.qr` a un message « Ready ». Construire `QrGenerator` puis lancer :
+Demarrer Tomcat avec `SANTE_QR_DIR` dans son environnement, puis deployer `SanteApp/target/sante.war`. Les valeurs locales par defaut sont dans `SanteApp/src/main/resources/application.properties` ; `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD` et `RABBITMQ_QUEUE` peuvent les remplacer. La gestion RabbitMQ est visible sur `http://localhost:15672` (utilisateur `guest`, mot de passe `guest`, uniquement pour ce test local). Creer un patient dans l'interface et verifier que `patients` a un message « Ready ». Construire `QrGenerator` avec `cd QrGenerator && mvn package`, puis lancer :
 
 ```sh
 java -jar QrGenerator/target/qr-generator-1.0-SNAPSHOT.jar --once
 ```
 
-Le consumer lit un ID, cree `${SANTE_QR_DIR}/patient/{id}/qrcode/{id}-qrcode.jpeg`, puis confirme le message. Rafraichir RabbitMQ et la fiche patient : le message n'est plus en attente et l'image apparait. Sans `--once`, le consumer reste actif et traite les prochains messages. Le dossier QR doit etre partage entre Tomcat et le consumer.
+Le consumer lit un ID, cree `${SANTE_QR_DIR}/patient/{id}/qrcode/{id}-qrcode.jpeg`, puis confirme le message. Un ID invalide est ignore et acquitte. Rafraichir RabbitMQ et la fiche patient : le message n'est plus en attente et l'image apparait. Sans `--once`, le consumer reste actif et traite les prochains messages jusqu'a Ctrl+C. Le dossier QR doit etre partage entre Tomcat et le consumer. `QrSync` sert au rattrapage si des messages n'ont pas ete envoyes ou si des QR sont devenus orphelins.
+
+Si Tomcat execute encore l'ancien WAR, la file s'appelle `sante.patient.qr`. Pour traiter ses messages avant le redeploiement, lancer le consumer avec `RABBITMQ_QUEUE=sante.patient.qr` et le meme `SANTE_QR_DIR` que Tomcat. Le nouveau WAR utilise `patients`.
 
 
 Table	Contenu
@@ -71,3 +71,7 @@ Rôle	Login	Mot de passe
 Médecin	medecin@demo.local	DemoMedecin2026!
 Patient	patient@demo.local	DemoPatient2026!
 Patient	alice@demo.local	DemoPatient2026!
+
+RABBITMQ_QUEUE=sante.patient.qr SANTE_QR_DIR=/tmp/sante-cdn-check \
+/usr/lib/jvm/bellsoft-java25-full-amd64/bin/java \
+-jar QrGenerator/target/qr-generator-1.0-SNAPSHOT.jar --once

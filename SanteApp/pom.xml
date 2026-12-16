@@ -26,9 +26,9 @@
             <version>3.5.3</version>
         </dependency>
         <dependency>
-            <groupId>com.rabbitmq</groupId>
-            <artifactId>amqp-client</artifactId>
-            <version>5.25.0</version>
+            <groupId>org.springframework.amqp</groupId>
+            <artifactId>spring-rabbit</artifactId>
+            <version>3.2.6</version>
         </dependency>
         <dependency>
             <groupId>jakarta.servlet</groupId>

@@ -3,48 +3,72 @@ package mg.sante.qr;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import com.rabbitmq.client.DeliverCallback;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
 import com.rabbitmq.client.GetResponse;
 
 public final class QrConsumer {
-    private static final String QUEUE = "sante.patient.qr";
+    private static final String QUEUE = System.getenv().getOrDefault("RABBITMQ_QUEUE", "patients");
 
     public static void main(String[] args) throws Exception {
         Settings settings = Settings.parse(args);
         ConnectionFactory factory = new ConnectionFactory();
-        factory.setUri(System.getenv().getOrDefault("RABBITMQ_URI", "amqp://guest:guest@localhost:5672"));
+        String uri = System.getenv("RABBITMQ_URI");
+        if (uri != null && !uri.isBlank()) {
+            factory.setUri(uri);
+        } else {
+            factory.setHost(System.getenv().getOrDefault("RABBITMQ_HOST", "localhost"));
+            factory.setPort(Integer.parseInt(System.getenv().getOrDefault("RABBITMQ_PORT", "5672")));
+            factory.setUsername(System.getenv().getOrDefault("RABBITMQ_USER", "guest"));
+            factory.setPassword(System.getenv().getOrDefault("RABBITMQ_PASSWORD", "guest"));
+        }
         factory.setConnectionTimeout(3000);
         try (Connection connection = factory.newConnection(); Channel channel = connection.createChannel()) {
             channel.queueDeclare(QUEUE, true, false, false, null);
             QrConsumer consumer = new QrConsumer();
-            do {
-                boolean processed = consumer.consumeOne(channel, settings);
-                if (settings.once()) break;
-                if (!processed) Thread.sleep(1000);
-            } while (!Thread.currentThread().isInterrupted());
+            if (settings.once()) {
+                consumer.consumeOne(channel, settings);
+            } else {
+                CountDownLatch stopped = new CountDownLatch(1);
+                Runtime.getRuntime().addShutdownHook(new Thread(stopped::countDown));
+                channel.basicQos(1);
+                DeliverCallback callback = (tag, delivery) -> {
+                    try {
+                        consumer.process(channel, settings, delivery.getEnvelope().getDeliveryTag(), delivery.getBody());
+                    } catch (IOException | RuntimeException e) {
+                        System.err.println("Generation QR echouee: " + e.getMessage());
+                        channel.basicNack(delivery.getEnvelope().getDeliveryTag(), false, true);
+                        channel.basicCancel(tag);
+                        stopped.countDown();
+                    }
+                };
+                channel.basicConsume(QUEUE, false, callback, tag -> stopped.countDown());
+                stopped.await();
+            }
         }
     }
 
     boolean consumeOne(Channel channel, Settings settings) throws IOException {
         GetResponse delivery = channel.basicGet(QUEUE, false);
         if (delivery == null) return false;
-        long tag = delivery.getEnvelope().getDeliveryTag();
+        process(channel, settings, delivery.getEnvelope().getDeliveryTag(), delivery.getBody());
+        return true;
+    }
+
+    void process(Channel channel, Settings settings, long tag, byte[] body) throws IOException {
         try {
-            long id = Long.parseLong(new String(delivery.getBody(), StandardCharsets.UTF_8));
+            long id = Long.parseLong(new String(body, StandardCharsets.UTF_8).trim());
             if (id <= 0) throw new NumberFormatException("ID non positif");
-            new QrGenerator().generate(settings.output(), settings.phpBaseUrl(), List.of(id));
+            System.out.println("Patient recu: " + id);
+            QrImages.generate(settings.output(), settings.phpBaseUrl(), id);
             channel.basicAck(tag, false);
             System.out.println("QR genere pour le patient " + id);
-            return true;
         } catch (NumberFormatException e) {
-            channel.basicReject(tag, false);
-            throw new IOException("Message patient invalide", e);
-        } catch (IOException | RuntimeException e) {
-            channel.basicNack(tag, false, true);
-            throw e;
+            channel.basicAck(tag, false);
+            System.err.println("Message patient invalide, ignore: " + new String(body, StandardCharsets.UTF_8));
         }
     }
 

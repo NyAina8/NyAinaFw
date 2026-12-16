@@ -11,12 +11,12 @@ import com.google.zxing.RGBLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
 import junit.framework.TestCase;
 
-public class QrGeneratorTest extends TestCase {
+public class QrSyncTest extends TestCase {
     public void testGeneratedQrContainsPhpUrlAndExistingFileIsSkipped() throws Exception {
         Path root = Files.createTempDirectory("sante-qr-test-");
-        QrGenerator.Settings settings = new QrGenerator.Settings("http://localhost/api", "test", root,
+        QrSync.Settings settings = new QrSync.Settings("http://localhost/api", "test", root,
                 "http://localhost:77/", 60, true);
-        QrGenerator generator = new QrGenerator();
+        QrSync generator = new QrSync();
         generator.generate(settings, List.of(42L));
         Path imagePath = root.resolve("patient/42/qrcode/42-qrcode.jpeg");
         assertTrue(Files.isRegularFile(imagePath));
