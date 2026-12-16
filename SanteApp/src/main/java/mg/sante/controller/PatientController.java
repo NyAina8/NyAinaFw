@@ -12,6 +12,7 @@ import mg.sante.model.Utilisateur;
 import mg.sante.service.PatientService;
 import mg.sante.service.PatientQrPublisher;
 import mg.sante.util.QrFiles;
+import mg.sante.util.QrUrls;
 
 @MyController
 public class PatientController {
@@ -36,6 +37,7 @@ public class PatientController {
         ModelView view = new ModelView("/WEB-INF/views/patient-detail");
         view.addObject("patient", patient);
         view.addObject("qrReady", QrFiles.isReady(patient.getId()));
+        view.addObject("qrCdnUrl", QrUrls.imageUrl(System.getenv("SANTE_CDN_BASE_URL"), patient.getId()));
         view.addObject("queueError", queueError);
         return view;
     }

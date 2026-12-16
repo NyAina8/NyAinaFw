@@ -9,7 +9,9 @@
 <div><dt>E-mail</dt><dd><%= Html.escape(patient.getEmail()) %></dd></div></dl></section>
 <section class="section"><h2>Code QR</h2>
 <% if (Boolean.TRUE.equals(request.getAttribute("qrReady"))) { %>
-<img class="patient-qr" src="<%= request.getContextPath() %>/patients/qrcode?id=<%= patient.getId() %>" alt="Code QR du patient <%= patient.getId() %>" width="180" height="180">
+<img class="patient-qr" src="<%= request.getAttribute("qrCdnUrl") == null
+        ? request.getContextPath() + "/patients/qrcode?id=" + patient.getId()
+        : Html.escape(request.getAttribute("qrCdnUrl")) %>" alt="Code QR du patient <%= patient.getId() %>" width="180" height="180">
 <% } else { %>
 <p>Code QR en attente de generation.</p>
 <% if (request.getAttribute("queueError") != null) { %><p class="alert" role="alert">Patient enregistre, mais RabbitMQ est indisponible. Relancez la demande quand il sera actif.</p><% } %>

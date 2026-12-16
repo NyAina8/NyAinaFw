@@ -8,6 +8,7 @@ import mg.nyainafw.mapping.UrlHTTPMethod;
 import mg.nyainafw.model.ModelView;
 import mg.nyainafw.model.MySession;
 import mg.sante.model.Utilisateur;
+import mg.sante.dto.LoginForm;
 import mg.sante.service.AuthService;
 import mg.sante.service.UtilisateurService;
 
@@ -27,8 +28,9 @@ public class AuthController {
     }
 
     @UrlMapping(value = "/login", httpMethod = UrlHTTPMethod.POST)
-    public ModelView login(String email, String password, MySession session, HttpServletRequest request) {
-        Utilisateur user = auth.authenticate(email, password);
+    public ModelView login(LoginForm loginForm, MySession session, HttpServletRequest request) {
+        Utilisateur user = auth.auth(loginForm.getEmail(), loginForm.getPassword())
+                ? utilisateurs.findByEmail(loginForm.getEmail()) : null;
         if (user == null) {
             ModelView view = new ModelView("/WEB-INF/views/login");
             view.addObject("error", "Email ou mot de passe incorrect.");

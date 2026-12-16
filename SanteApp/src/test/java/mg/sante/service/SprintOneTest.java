@@ -40,6 +40,8 @@ public class SprintOneTest extends TestCase {
             assertEquals(1, ((java.util.List<?>) new PatientController().getAll().getData()).size());
             assertNotNull(new PatientController().findById(id).getData());
             assertNull(auth.authenticate("aina@example.com", "incorrect"));
+            assertFalse(auth.auth("aina@example.com", "incorrect"));
+            assertTrue(auth.auth("aina@example.com", "un-mot-de-passe-tres-long"));
             Utilisateur user = auth.authenticate("aina@example.com", "un-mot-de-passe-tres-long");
             assertNotNull(user);
             assertEquals("patient", user.getRole());

@@ -9,6 +9,10 @@ import mg.sante.model.Utilisateur;
 import mg.sante.util.Passwords;
 
 public class AuthService {
+    public boolean auth(String email, String password) {
+        return authenticate(email, password) != null;
+    }
+
     public Utilisateur authenticate(String email, String password) {
         if (email == null || password == null) return null;
         String sql = "SELECT u.id, u.nom, u.email, u.password_hash, r.nom AS role FROM utilisateur u JOIN role r ON r.id = u.role_id WHERE u.email = ?";
